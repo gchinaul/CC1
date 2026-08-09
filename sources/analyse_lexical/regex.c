@@ -40,5 +40,30 @@ convert_to_postfix(char *regular)
         return NULL;
     }
 
+    while (*regular != '\0') {
+
+        switch (*regular) {
+
+            case '(':
+
+                if (number_atom > 1) {
+                    --numer_atom;
+                    *dst++ = '.';
+                }
+
+                if (ptr >= tab + 100)
+                    return NULL;
+                
+                ptr->number_alternatives = number_alternatives;
+                ptr->number_atom = number_atom;
+                
+                ptr++;
+                number_alternatives = 0;
+                number_atom = 0;
+                break;
+        }
+
+    }
+
     return (buffer);
 }
