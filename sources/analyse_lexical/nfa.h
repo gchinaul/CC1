@@ -4,6 +4,8 @@
 
 #include "../libft/libft.h"
 
+typedef struct State State;
+
 State *convert_to_nfa(char *regular);
 
 #endif
