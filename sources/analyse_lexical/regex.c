@@ -37,7 +37,7 @@ convert_to_postfix(char *regular)
     }
 
     if (ft_strlen(regular) >= alloc / 2) {
-        return NULL;
+        return (NULL);
     }
 
     while (*regular != '\0') {
@@ -52,7 +52,7 @@ convert_to_postfix(char *regular)
                 }
 
                 if (ptr >= tab + 100)
-                    return NULL;
+                    return (NULL);
                 
                 ptr->number_alternatives = number_alternatives;
                 ptr->number_atom = number_atom;
@@ -60,6 +60,56 @@ convert_to_postfix(char *regular)
                 ptr++;
                 number_alternatives = 0;
                 number_atom = 0;
+                break;
+
+            case '|':
+
+                if (number_atom == 0) {
+                    return (NULL);
+                }
+
+                while (--number_atom > 0) {
+                    *dst++ = '.';
+                }
+
+                number_alternatives++;
+                break;
+
+            case ')':
+
+                if (ptr == tab)
+                    return (NULL);
+
+                if (number_atom == 0)
+                    return (NULL);
+
+                while (--number_atom > 0)
+                    *dst++ = '.';
+
+                while (number_alternatives > 0) {
+                    *dst++ = '.';
+                    number_alternative--;
+                }
+
+                --ptr;
+                number_alternatives = ptr->number_alternatives;
+                number_atom = ptr->number_atom;
+
+                number_atom++;
+                break;
+
+            /* fall-through of case for operators */
+            
+            case '*':
+            case '+':
+            case '?':
+
+                if (number_atom == 0)
+                    return (NULL);
+
+                *dst++ = *regular;
+
+                number_atom++;
                 break;
         }
 
