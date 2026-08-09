@@ -47,8 +47,8 @@ convert_to_postfix(char *regular)
             case '(':
 
                 if (number_atom > 1) {
-                    --numer_atom;
-                    *dst++ = '.';
+                    --number_atom;
+                    *dst++ = '.';   /* concatenation operation in an automaton */
                 }
 
                 if (ptr >= tab + 100)
