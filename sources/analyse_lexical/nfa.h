@@ -4,7 +4,38 @@
 
 #include "../libft/libft.h"
 
+enum {
+
+     final_state = 256,
+     choice_state = 257,
+     concatenation_state = 258,
+     hook_state = 259
+};
+
 typedef struct State State;
+typedef struct SubAutomaton SubAutomaton;
+typedef union  TransitionList TransitionList;
+
+struct State {
+
+     int     symbol;
+     int     last_visited;
+     State   *transition_out;
+     State   *transition_out_branch;
+};
+
+struct SubAutomaton {
+
+    State *entry_state;
+    TransitionList *out_state_transition;
+};
+
+union TransitionList {
+
+    TransitionList *next;
+    State *target_address;
+
+};
 
 State *convert_to_nfa(char *regular);
 

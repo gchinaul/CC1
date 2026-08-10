@@ -8,6 +8,12 @@
 
 #include "../libft/libft.h"
 
+struct {
+     int number_alternatives;
+     int number_atom;
+ 
+ }   tab[100], *ptr;
+
 char *convert_to_postfix(char *regular);
 
 #endif
