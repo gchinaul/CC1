@@ -94,7 +94,7 @@ group_transition_lists(TransitionList *l1, TransitionList *l2) {
 }
 
 State*
-convert_to_nfa(char *regular) {
+convert_to_nfa(int *regular) {
 
     SubAutomaton stack[1000];
     SubAutomaton *stack_ptr;
@@ -104,6 +104,7 @@ convert_to_nfa(char *regular) {
     State *state;
     int class_len;
     int *ptr;
+    int i;
 
 
     State *match_state = create_state(final_state, NULL, NULL);
@@ -268,17 +269,7 @@ convert_to_nfa(char *regular) {
             case class_state:
 
                 class_len = *++ptr;
-
-                if (class_len == 0) {
-
-                    state = create_state(class_state, NULL, NULL);
-                }
-
-                else {
-
-                    ptr += class_len;
-                    state = create_state(class_state, NULL, NULL);
-                }
+                state = create_state(class_state, NULL, NULL);
 
                 if (!state) {
 
@@ -286,6 +277,35 @@ convert_to_nfa(char *regular) {
 
                     free(match_state);
                     return (NULL);
+                }
+
+                i = 0;
+                while (i < 32) {
+
+                    state->class_bits[i] = 0;
+                    i++;
+                }
+
+                if (class_len == 0) {
+
+                    i = 0;
+                    while (i < 32) {
+
+                        state->class_bits[i] = 0xFF;
+                        i++;
+                    }
+                }
+
+                else {
+
+                    i = 0;
+                    while (i < class_len) {
+
+                        ptr++;
+                        unsigned char c = (unsigned char)*ptr;
+
+                        state->class_bits[c / 8] |= (1 << (c % 8));
+                    }
                 }
 
                 temp_variable.entry_state = state;

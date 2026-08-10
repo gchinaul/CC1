@@ -28,6 +28,7 @@ struct State {
      int     last_visited;
      State   *transition_out;
      State   *transition_out_branch;
+     unsigned char class_bits[32];
 };
 
 struct SubAutomaton {
@@ -43,7 +44,7 @@ union TransitionList {
 
 };
 
-State *convert_to_nfa(char *regular);
+State *convert_to_nfa(int *regular);
 void free_memory_automaton(State *state);
 
 #endif
