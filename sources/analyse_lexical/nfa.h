@@ -11,7 +11,10 @@ enum {
      final_state = 256,
      choice_state = 257,
      concatenation_state = 258,
-     hook_state = 259
+     hook_state = 259,
+     star_state = 260,
+     plus_state = 261,
+     class_state = 262
 };
 
 typedef struct State State;
