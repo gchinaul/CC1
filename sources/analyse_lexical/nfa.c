@@ -102,32 +102,45 @@ convert_to_nfa(char *regular) {
     SubAutomaton epsilon2;
     SubAutomaton epsilon;
     State *state;
+    int class_len;
     int *ptr;
 
-    static State match_state = {
-        final_state,
-        0,
-        NULL,
-        NULL
-    };
+
+    State *match_state = create_state(final_state, NULL, NULL);
 
     SubAutomaton temp_variable;
 
-    if (!regular) {
+    if (!regular || !match_state) {
+
+        if (match_state)
+            free(match_state);
         return (NULL);
     }
 
     stack_ptr = stack;
     ptr = (int *)regular;
 
-    while (*ptr != '\0') {
+    while (*ptr != postfix_end) {
+
+        if (stack_ptr - stack >= 1000) {
+
+            cleanup_stack(stack, stack_ptr);
+            
+            free(match_state);
+            return (NULL);
+        }
 
         switch(*ptr) {
 
             case concatenation_state:
 
-                if (stack_ptr - stack < 2)
+                if (stack_ptr - stack < 2) {
+                 
+                    cleanup_stack(stack, stack_ptr);
+
+                    free(match_state);
                     return (NULL);
+                }
 
                 epsilon2 = *--stack_ptr;
                 epsilon1 = *--stack_ptr;
@@ -141,8 +154,13 @@ convert_to_nfa(char *regular) {
 
             case choice_state:
 
-                if (stack_ptr - stack < 2)
+                if (stack_ptr - stack < 2) {
+                 
+                    cleanup_stack(stack, stack_ptr);
+
+                    free(match_state);
                     return (NULL);
+                }
 
                 epsilon2 = *--stack_ptr;
                 epsilon1 = *--stack_ptr;
@@ -152,6 +170,8 @@ convert_to_nfa(char *regular) {
                 if (!state) {
 
                     cleanup_stack(stack, stack_ptr);
+
+                    free(match_state);
                     return (NULL);
                 }
 
@@ -163,8 +183,13 @@ convert_to_nfa(char *regular) {
 
             case hook_state:
 
-                if (stack_ptr - stack < 1)
+                if (stack_ptr - stack < 1) {
+                 
+                    cleanup_stack(stack, stack_ptr);
+
+                    free(match_state);
                     return (NULL);
+                }
 
                 epsilon = *--stack_ptr;
                 state = create_state(choice_state, epsilon.entry_state, NULL);
@@ -172,6 +197,8 @@ convert_to_nfa(char *regular) {
                 if (!state) {
 
                     cleanup_stack(stack, stack_ptr);
+                    
+                    free(match_state);
                     return (NULL);
                 }
 
@@ -183,14 +210,21 @@ convert_to_nfa(char *regular) {
 
             case star_state:
 
-                if (stack_ptr - stack < 1)
+                if (stack_ptr - stack < 1) {
+                 
+                    cleanup_stack(stack, stack_ptr);
+
+                    free(match_state);
                     return (NULL);
+                }
 
                 epsilon = *--stack_ptr;
                 state = create_state(choice_state, epsilon.entry_state, NULL);
 
                 if (!state) {
                     cleanup_stack(stack, stack_ptr);
+                    
+                    free(match_state);
                     return (NULL);
                 }
 
@@ -204,8 +238,13 @@ convert_to_nfa(char *regular) {
 
             case plus_state:
 
-                if (stack_ptr - stack < 1)
+                if (stack_ptr - stack < 1) {
+                 
+                    cleanup_stack(stack, stack_ptr);
+
+                    free(match_state);
                     return (NULL);
+                }
 
                 epsilon = *--stack_ptr;
                 state = create_state(choice_state, epsilon.entry_state, NULL);
@@ -213,6 +252,8 @@ convert_to_nfa(char *regular) {
                 if (!state) {
 
                     cleanup_stack(stack, stack_ptr);
+                    
+                    free(match_state);
                     return (NULL);
                 }
 
@@ -224,6 +265,35 @@ convert_to_nfa(char *regular) {
                 *stack_ptr++ = temp_variable;
                 break;
 
+            case class_state:
+
+                class_len = *++ptr;
+
+                if (class_len == 0) {
+
+                    state = create_state(class_state, NULL, NULL);
+                }
+
+                else {
+
+                    ptr += class_len;
+                    state = create_state(class_state, NULL, NULL);
+                }
+
+                if (!state) {
+
+                    cleanup_stack(stack, stack_ptr);
+
+                    free(match_state);
+                    return (NULL);
+                }
+
+                temp_variable.entry_state = state;
+                temp_variable.out_state_transition = unique_transition_list(&state->transition_out);
+
+                *stack_ptr++ = temp_variable;
+                break;
+
             default:
 
                 state = create_state(*ptr, NULL, NULL);
@@ -231,6 +301,8 @@ convert_to_nfa(char *regular) {
                 if (!state) {
 
                     cleanup_stack(stack, stack_ptr);
+                    
+                    free(match_state);
                     return (NULL);
                 }
 
@@ -247,11 +319,13 @@ convert_to_nfa(char *regular) {
     if (stack_ptr != stack + 1) {
 
         cleanup_stack(stack, stack_ptr);
+        
+        free(match_state);
         return (NULL);
     }
 
     epsilon = *--stack_ptr;
-    connects_all_pending_transitions(epsilon.out_state_transition, &match_state);
+    connects_all_pending_transitions(epsilon.out_state_transition, match_state);
 
     return (epsilon.entry_state);
 }
