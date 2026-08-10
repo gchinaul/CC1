@@ -2,6 +2,8 @@
 #ifndef NFA_H
 #define NFA_H
 
+#include <stdlib.h>
+
 #include "../libft/libft.h"
 
 enum {
