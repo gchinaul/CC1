@@ -158,7 +158,7 @@ convert_to_postfix(char *regular, t_regex_error *error)
                     *dst++ = concatenation_state;
 
                 while (number_alternatives > 0) {
-                    *dst++ = concatenation_state;
+                    *dst++ = choice_state;
                     number_alternatives--;
                 }
 
