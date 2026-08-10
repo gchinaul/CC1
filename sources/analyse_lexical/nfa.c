@@ -45,11 +45,22 @@ connects_all_pending_transitions(TransitionList *list, State *state) {
         next_pending = list->next;
         list->target_address = state;
         list = next_pending;
-
     }
 }
 
+static TransitionList*
+group_transition_lists(TransitionList *l1, TransitionList *l2) {
 
+    TransitionList *oldList = l1;
+
+    while (l1->next) {
+
+        l1 = l1->next;
+    }
+
+    l1->next = l2;
+    return (oldList);
+}
 
 State *convert_to_nfa(char *regular) {
 
