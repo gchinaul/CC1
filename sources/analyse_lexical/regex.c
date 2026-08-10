@@ -39,26 +39,32 @@ convert_to_postfix(char *regular, t_regex_error *error)
 
     int     number_alternatives;
     int     number_atom;
-    int     *len_slot;
     int     count;
     int     *buffer;
     int     *dst;
+    int     *class_len;
     size_t  alloc;
+
+    if (regular == NULL || error == NULL) {
+        return (NULL);
+    }
 
     alloc = 8000;
     buffer = malloc(alloc * sizeof(int)); /* dynamize : buffer optimization for flexible memory area */
+    
+     if (buffer == NULL) {
+
+         *error = R_ERR_ALLOC;
+
+         return (NULL);
+     }
+
     ptr = tab;
     dst = buffer;
     number_alternatives = 0;
     number_atom = 0;
     count = 0;
 
-    if (buffer == NULL) {
-
-        *error = R_ERR_ALLOC;
-
-        return (NULL);
-    }
 
     if (ft_strlen(regular) >= alloc / 2) {
         
@@ -67,8 +73,6 @@ convert_to_postfix(char *regular, t_regex_error *error)
         free(buffer);
         return (NULL);
     }
-
-    len_slot = dst++;
 
     while (*regular != '\0') {
 
@@ -179,7 +183,32 @@ convert_to_postfix(char *regular, t_regex_error *error)
                 regular++;
                 *dst++ = class_state;
 
+                class_len = dst++;
+                count = 0;
+                   
                 while (*regular != '\0' && *regular != ']') {
+                 
+                    if (*regular == '-' && count > 0 && *(regular + 1) != '\0' && *(regular + 1) != ']') {
+                        
+                        char start = *(dst - 1);
+                        char end = *(regular + 1);
+                    
+                        if (start <= end) {
+                    
+                            char current = start + 1;
+
+                            while (current <= end) {
+                                
+                                *dst++ = (unsigned char)current;
+                                count++;
+                                current++; 
+                            }
+
+                            regular += 2;
+                            continue;
+                        }
+                    }
+
                     *dst++ = (unsigned char)*regular;
                     count++;
                     regular++;
@@ -193,7 +222,15 @@ convert_to_postfix(char *regular, t_regex_error *error)
                     return (NULL);
                 }
 
-                *len_slot = count;
+                if (count == 0) {
+
+                     *error = R_ERR_EMPTY_REGEX;
+
+                     free(buffer);
+                     return (NULL);
+                 }
+
+                *class_len = count;
 
                 number_atom++;
                 break;
@@ -284,7 +321,8 @@ convert_to_postfix(char *regular, t_regex_error *error)
         *dst++ = choice_state;
         number_alternatives--;
     }
-
+    
+    *dst = postfix_end;
     *error = R_NO_ERROR;
     return (buffer);
 }

@@ -14,7 +14,8 @@ enum {
      hook_state = 259,
      star_state = 260,
      plus_state = 261,
-     class_state = 262
+     class_state = 262,
+     postfix_end = 263
 };
 
 typedef struct State State;
