@@ -93,9 +93,166 @@ group_transition_lists(TransitionList *l1, TransitionList *l2) {
     return (oldList);
 }
 
-State *convert_to_nfa(char *regular) {
+State*
+convert_to_nfa(char *regular) {
 
+    SubAutomaton stack[1000];
+    SubAutomaton *stack_ptr;
+    SubAutomaton epsilon1;
+    SubAutomaton epsilon2;
+    SubAutomaton epsilon;
+    State *state;
+    int *ptr;
 
-    return (0);
+    static State match_state = {
+        final_state,
+        0,
+        NULL,
+        NULL
+    };
+
+    SubAutomaton temp_variable;
+
+    if (!regular) {
+        return (NULL);
+    }
+
+    stack_ptr = stack;
+    ptr = (int *)regular;
+
+    while (*ptr != '\0') {
+
+        switch(*ptr) {
+
+            case concatenation_state:
+
+                if (stack_ptr - stack < 2)
+                    return (NULL);
+
+                epsilon2 = *--stack_ptr;
+                epsilon1 = *--stack_ptr;
+
+                connects_all_pending_transitions(epsilon1.out_state_transition, epsilon2.entry_state);
+                temp_variable.entry_state = epsilon1.entry_state;
+                temp_variable.out_state_transition = epsilon2.out_state_transition;
+                
+                *stack_ptr++ = temp_variable;
+                break;
+
+            case choice_state:
+
+                if (stack_ptr - stack < 2)
+                    return (NULL);
+
+                epsilon2 = *--stack_ptr;
+                epsilon1 = *--stack_ptr;
+
+                state = create_state(choice_state, epsilon1.entry_state, epsilon2.entry_state);
+
+                if (!state) {
+
+                    cleanup_stack(stack, stack_ptr);
+                    return (NULL);
+                }
+
+                temp_variable.entry_state = state;
+                temp_variable.out_state_transition = group_transition_lists(epsilon1.out_state_transition, epsilon2.out_state_transition);
+
+                *stack_ptr++ = temp_variable;
+                break;
+
+            case hook_state:
+
+                if (stack_ptr - stack < 1)
+                    return (NULL);
+
+                epsilon = *--stack_ptr;
+                state = create_state(choice_state, epsilon.entry_state, NULL);
+
+                if (!state) {
+
+                    cleanup_stack(stack, stack_ptr);
+                    return (NULL);
+                }
+
+                temp_variable.entry_state = state;
+                temp_variable.out_state_transition = group_transition_lists(epsilon.out_state_transition, unique_transition_list(&state->transition_out_branch));
+
+                *stack_ptr++ = temp_variable;
+                break;
+
+            case star_state:
+
+                if (stack_ptr - stack < 1)
+                    return (NULL);
+
+                epsilon = *--stack_ptr;
+                state = create_state(choice_state, epsilon.entry_state, NULL);
+
+                if (!state) {
+                    cleanup_stack(stack, stack_ptr);
+                    return (NULL);
+                }
+
+                connects_all_pending_transitions(epsilon.out_state_transition, state);
+
+                temp_variable.entry_state = state;
+                temp_variable.out_state_transition = unique_transition_list(&state->transition_out_branch);
+
+                *stack_ptr++ = temp_variable;
+                break;
+
+            case plus_state:
+
+                if (stack_ptr - stack < 1)
+                    return (NULL);
+
+                epsilon = *--stack_ptr;
+                state = create_state(choice_state, epsilon.entry_state, NULL);
+
+                if (!state) {
+
+                    cleanup_stack(stack, stack_ptr);
+                    return (NULL);
+                }
+
+                connects_all_pending_transitions(epsilon.out_state_transition, state);
+
+                temp_variable.entry_state = epsilon.entry_state;
+                temp_variable.out_state_transition = unique_transition_list(&state->transition_out_branch);
+
+                *stack_ptr++ = temp_variable;
+                break;
+
+            default:
+
+                state = create_state(*ptr, NULL, NULL);
+
+                if (!state) {
+
+                    cleanup_stack(stack, stack_ptr);
+                    return (NULL);
+                }
+
+                temp_variable.entry_state = state;
+                temp_variable.out_state_transition = unique_transition_list(&state->transition_out);
+
+                *stack_ptr++ = temp_variable;
+                break;
+        }
+
+        ptr++;
+    }
+
+    if (stack_ptr != stack + 1) {
+
+        cleanup_stack(stack, stack_ptr);
+        return (NULL);
+    }
+
+    epsilon = *--stack_ptr;
+    connects_all_pending_transitions(epsilon.out_state_transition, &match_state);
+
+    return (epsilon.entry_state);
 }
 
