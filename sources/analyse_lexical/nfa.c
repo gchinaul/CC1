@@ -9,6 +9,32 @@
 
 #include "nfa.h"
 
+void
+free_memory_automaton(State *state) {
+
+    if (!state)
+        return;
+
+    if (state->last_visited)
+        return ;
+
+    state->last_visited = 1;
+
+    free_memory_automaton(state->transition_out);
+    free_memory_automaton(state->transition_out_branch);
+
+    free(state);
+}
+
+static void
+cleanup_stack(SubAutomaton *stack, SubAutomaton *stack_ptr) {
+
+    while (stack_ptr > stack) {
+        free_memory_automaton((--stack_ptr)->entry_state);
+    }
+
+}
+
 static State*
 create_state(int symbol, State *t1, State *t2) {
 
@@ -52,6 +78,11 @@ static TransitionList*
 group_transition_lists(TransitionList *l1, TransitionList *l2) {
 
     TransitionList *oldList = l1;
+
+    if (!l1)
+        return (l2);
+    if (!l2)
+        return (l1);
 
     while (l1->next) {
 

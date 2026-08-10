@@ -43,5 +43,6 @@ union TransitionList {
 };
 
 State *convert_to_nfa(char *regular);
+void free_memory_automaton(State *state);
 
 #endif
