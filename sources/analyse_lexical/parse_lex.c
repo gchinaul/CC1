@@ -8,7 +8,8 @@
 
 #include "parse_lex.h"
 
-static char *load_secure_file(const char *filename, int *error) {
+static char*
+load_secure_file(const char *filename, int *error) {
 
     FILE    *file;
     long    length;
@@ -97,7 +98,8 @@ strip_quotes(char *str) {
     return (ft_strdup(str));
 }
 
-lex_file *parse_file(const char *filename, int *error) {
+lex_file*
+parse_file(const char *filename, int *error) {
 
     char        saved_char;
     char        *content;
