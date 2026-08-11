@@ -94,7 +94,7 @@ group_transition_lists(TransitionList *l1, TransitionList *l2) {
 }
 
 State*
-convert_to_nfa(int *regular) {
+convert_to_nfa(int *regular, int rule_id) {
 
     SubAutomaton stack[1000];
     SubAutomaton *stack_ptr;
@@ -119,6 +119,8 @@ convert_to_nfa(int *regular) {
             free(match_state);
         return (NULL);
     }
+
+    match_state->rule_id = rule_id;
 
     stack_ptr = stack;
     ptr = (int *)regular;
@@ -353,3 +355,35 @@ convert_to_nfa(int *regular) {
     return (epsilon.entry_state);
 }
 
+State*
+combine_nfa_rules(State **rule_starts, int rule_count) {
+
+    State *root;
+    int i;
+
+    if (!rule_starts || rule_count <= 0) {
+        return (NULL);
+    }
+
+    if (rule_count == 1) {
+        return (rule_starts[0]);
+    }
+
+    root = rule_starts[rule_count - 1];
+
+    i = rule_count - 2;
+
+    while (i >= 0) {
+
+        State *new_root = create_state(choice_state, rule_starts[i], root);
+
+        if (!new_root) {
+            return (NULL);
+        }
+
+        root = new_root;
+        i--;
+    }
+
+    return (root);
+}

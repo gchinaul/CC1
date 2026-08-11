@@ -8,7 +8,7 @@ typedef struct DfaState DfaState;
 struct DfaState {
 
     int         id;
-    int         true_final_state;
+    int         matched_rule;
     int         state_of_nfa;
     int         transitions_ascii[256];
     State       **nfa_tab_ptr;

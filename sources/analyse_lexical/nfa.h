@@ -24,6 +24,7 @@ typedef union  TransitionList TransitionList;
 
 struct State {
 
+     int     rule_id;
      int     symbol;
      int     last_visited;
      State   *transition_out;
@@ -44,7 +45,8 @@ union TransitionList {
 
 };
 
-State *convert_to_nfa(int *regular);
+State *convert_to_nfa(int *regular, int rule_id);
+State *combine_nfa_rules(State **rules_starts, int rule_count);
 void free_memory_automaton(State *state);
 
 #endif
