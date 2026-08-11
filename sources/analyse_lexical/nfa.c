@@ -106,6 +106,8 @@ convert_to_nfa(int *regular) {
     int *ptr;
     int i;
 
+    unsigned char character;
+
 
     State *match_state = create_state(final_state, NULL, NULL);
 
@@ -302,9 +304,10 @@ convert_to_nfa(int *regular) {
                     while (i < class_len) {
 
                         ptr++;
-                        unsigned char c = (unsigned char)*ptr;
 
-                        state->class_bits[c / 8] |= (1 << (c % 8));
+                        character = (unsigned char)*ptr;
+                        state->class_bits[character / 8] |= (1 << (character % 8));
+                        i++;
                     }
                 }
 

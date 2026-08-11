@@ -57,25 +57,40 @@ NFA_sorting_deterministic_comparaison(State **tab, int count) {
     }
 }
 
-static void
+static int
 epsilon_closure(State *state, State ***nfa_tab_ptr, int *count, int *capacity) {
 
+    State **new_tab;
+
     if (!state || NFA_already_present(*nfa_tab_ptr, *count, state))
-        return ;
+        return (0);
 
     if (*count >= *capacity) {
 
+        new_tab = realloc(*nfa_tab_ptr, (*capacity * 2) * sizeof(State *));
+
+        if (!new_tab) {
+            return (-1);
+        }
+
         *capacity *= 2;
-        *nfa_tab_ptr = realloc(*nfa_tab_ptr, *capacity * sizeof(State *));
+        *nfa_tab_ptr = new_tab;
     }
 
     (*nfa_tab_ptr)[(*count)++] = state;
 
     if (state->symbol == choice_state) {
 
-        epsilon_closure(state->transition_out, nfa_tab_ptr, count, capacity);
-        epsilon_closure(state->transition_out_branch, nfa_tab_ptr, count, capacity);
+        if (epsilon_closure(state->transition_out, nfa_tab_ptr, count, capacity) == -1) {
+            return (-1);
+        }
+
+        if (epsilon_closure(state->transition_out_branch, nfa_tab_ptr, count, capacity) == -1) {
+            return (-1);
+        }
     }
+
+    return (0);
 }
 
 static int
@@ -93,4 +108,31 @@ NFA_accept_character(State *state, unsigned char character) {
     return (0);
 }
 
-//TO DO : free and convert nfa to dfa
+void
+free_dfa(DfaTransitionTable *dfa) {
+
+    DfaState *current;
+    DfaState *next;
+
+    if (!dfa)
+        return ;
+
+    current = dfa->states;
+
+    while (current) {
+
+        next = current->next;
+
+        if (current->nfa_tab_ptr) {
+
+            free(current->nfa_tab_ptr);
+        }
+
+        free(current);
+        current = next;
+    }
+
+    free(dfa);
+}
+
+
