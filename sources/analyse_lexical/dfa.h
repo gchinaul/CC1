@@ -1,6 +1,13 @@
 #ifndef DFA_H
 #define DFA_H
 
+/**
+  *  gchinaul@student.42nice.fr
+  *  2026 42 ft_lex
+  *
+  */
+
+
 #include "nfa.h"
 
 typedef struct DfaState DfaState;

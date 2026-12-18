@@ -1,6 +1,13 @@
 #ifndef PARSE_LEX_H
 #define PARSE_LEX_H
 
+/**
+  *  gchinaul@student.42nice.fr
+  *  2026 42 ft_lex
+  *
+  */
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

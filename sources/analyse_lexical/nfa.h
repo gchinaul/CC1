@@ -1,6 +1,12 @@
-#pragma once
 #ifndef NFA_H
 #define NFA_H
+ 
+/**
+  *  gchinaul@student.42nice.fr
+  *  2026 42 ft_lex
+  *
+  */
+
 
 #include <stdlib.h>
 

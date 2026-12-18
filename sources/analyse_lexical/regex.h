@@ -2,6 +2,13 @@
 #ifndef REGEX_H
 #define REGEX_H
 
+/**
+  *  gchinaul@student.42nice.fr
+  *  2026 42 ft_lex
+  *
+  */
+
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
