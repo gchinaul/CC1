@@ -40,6 +40,7 @@ convert_to_postfix(char *regular, t_regex_error *error)
     int     number_alternatives;
     int     number_atom;
     int     count;
+    int     negated;
     int     *buffer;
     int     *dst;
     int     *class_len;
@@ -185,8 +186,22 @@ convert_to_postfix(char *regular, t_regex_error *error)
 
                 class_len = dst++;
                 count = 0;
-                   
+
+                negated = 0;
+                
+                if (*regular == '^') {
+
+                    negated = 1;
+                    regular++;
+                }
+
                 while (*regular != '\0' && *regular != ']') {
+
+                    if (*regular == '[' && *(regular + 1) == ':') {
+
+                        if (posix_class_append(&regular, &dt, &count))
+                            continue;
+                    }
                  
                     if (*regular == '-' && count > 0 && *(regular + 1) != '\0' && *(regular + 1) != ']') {
                         
@@ -230,7 +245,7 @@ convert_to_postfix(char *regular, t_regex_error *error)
                      return (NULL);
                  }
 
-                *class_len = count;
+                *class_len = negated ? -count : count;
 
                 number_atom++;
                 break;

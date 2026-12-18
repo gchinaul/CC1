@@ -8,6 +8,7 @@
 
 #include "../libft/libft.h"
 #include "nfa.h"
+#include "posix.h"
 
 #define REGEX_ERROR_LIST \
     ERR(R_NO_ERROR,                  "no error for the moment") \

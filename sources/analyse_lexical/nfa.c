@@ -103,6 +103,7 @@ convert_to_nfa(int *regular, int rule_id) {
     SubAutomaton epsilon;
     State *state;
     int class_len;
+    int negated;
     int *ptr;
     int i;
 
@@ -273,6 +274,13 @@ convert_to_nfa(int *regular, int rule_id) {
             case class_state:
 
                 class_len = *++ptr;
+                negated = (class_len < 0);
+
+                if (negated) {
+
+                    class_len = -class_len;
+                }
+
                 state = create_state(class_state, NULL, NULL);
 
                 if (!state) {
@@ -309,6 +317,16 @@ convert_to_nfa(int *regular, int rule_id) {
 
                         character = (unsigned char)*ptr;
                         state->class_bits[character / 8] |= (1 << (character % 8));
+                        i++;
+                    }
+                }
+
+                if (negated) {
+
+                    i = 0;
+                    while (i < 32) {
+
+                        state->class_bits[i] ^= 0xFF;
                         i++;
                     }
                 }
