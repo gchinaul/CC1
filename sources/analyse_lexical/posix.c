@@ -3,6 +3,7 @@
  * POSIX class for ft_lex project
  *
  * gchinaul@student.42nice.fr
+ * 2026 42 ft_lex
  *
  */
 
